@@ -1,0 +1,332 @@
+{
+ "source": {
+  "title": "Exploring Potential Cognitive Decline in Future Generations due to Over-Reliance on Artificial Intelligence (AI): The Mediating Role of User Characteristics",
+  "authors": [
+   "Md. Obaidul Hoque",
+   "Husne Jahan Chowdhury",
+   "Md. Shofiqul Islam"
+  ],
+  "journal": "Applied Cognitive Psychology, 2026, 40:e70269",
+  "doi": "10.1002/acp.70269",
+  "raw_data": "Not public; available from corresponding author upon reasonable request",
+  "design": "Cross-sectional survey, PLS-SEM (SmartPLS 4.0), non-probability convenience sample",
+  "collected": "June-July 2025",
+  "distributed": 500,
+  "returned": 365,
+  "valid_n": 361,
+  "outcome_note": "Cognitive decline is PERCEIVED (self-reported), not clinically measured"
+ },
+ "constructs": {
+  "DL": "Dependency Level (5 items)",
+  "AC": "Adoption Context (3 items)",
+  "UC": "User Characteristics (4 items)",
+  "CD": "Cognitive Decline, perceived (4 items)"
+ },
+ "demographics": {
+  "gender": {
+   "Male": 207,
+   "Female": 154
+  },
+  "age": {
+   "Below 21": 82,
+   "22-24": 207,
+   "25-27": 72
+  },
+  "university": {
+   "Comilla University": 86,
+   "Noakhali Science and Technology University": 67,
+   "Jagannath University": 94,
+   "Feni University": 40,
+   "Bangladesh Army International University": 74
+  },
+  "faculty": {
+   "Business Studies": 140,
+   "Social Science": 64,
+   "Law": 56,
+   "Science": 65,
+   "Engineering": 36
+  },
+  "education_level": {
+   "Undergraduate": 279,
+   "Graduate": 74,
+   "Postgraduate": 8
+  }
+ },
+ "measurement": {
+  "items": [
+   {
+    "item": "AC1",
+    "construct": "AC",
+    "loading": 0.9,
+    "text": "I do not consider other options when making complex decisions without AI."
+   },
+   {
+    "item": "AC2",
+    "construct": "AC",
+    "loading": 0.86,
+    "text": "I feel uncomfortable doing creative work (e.g., writing, presentations) without AI."
+   },
+   {
+    "item": "AC3",
+    "construct": "AC",
+    "loading": 0.77,
+    "text": "Using AI for study or homework is my normal habit."
+   },
+   {
+    "item": "CD1",
+    "construct": "CD",
+    "loading": 0.89,
+    "text": "I no longer think through problems the way I used to."
+   },
+   {
+    "item": "CD2",
+    "construct": "CD",
+    "loading": 0.88,
+    "text": "I search for answers in AI instead of trying to remember them myself."
+   },
+   {
+    "item": "CD3",
+    "construct": "CD",
+    "loading": 0.85,
+    "text": "Things I used to remember easily are harder to recall now."
+   },
+   {
+    "item": "CD4",
+    "construct": "CD",
+    "loading": 0.8,
+    "text": "I feel my brain works less since I started using AI."
+   },
+   {
+    "item": "DL1",
+    "construct": "DL",
+    "loading": 0.92,
+    "text": "I use AI assistance for both small and big tasks."
+   },
+   {
+    "item": "DL2",
+    "construct": "DL",
+    "loading": 0.92,
+    "text": "I feel AI is more reliable than I am for finding information."
+   },
+   {
+    "item": "DL3",
+    "construct": "DL",
+    "loading": 0.92,
+    "text": "Without AI, I feel less interested in searching or learn new things."
+   },
+   {
+    "item": "DL4",
+    "construct": "DL",
+    "loading": 0.86,
+    "text": "I avoid doing tasks that AI can do for me."
+   },
+   {
+    "item": "DL5",
+    "construct": "DL",
+    "loading": 0.89,
+    "text": "I depend on AI a lot because it saves my mental effort."
+   },
+   {
+    "item": "UC1",
+    "construct": "UC",
+    "loading": 0.88,
+    "text": "I feel confident in my ability to use AI tools effectively for my studies."
+   },
+   {
+    "item": "UC2",
+    "construct": "UC",
+    "loading": 0.87,
+    "text": "Even if no one is around to help me, I can solve problems related to AI tools."
+   },
+   {
+    "item": "UC3",
+    "construct": "UC",
+    "loading": 0.88,
+    "text": "I prefer interactive AI tools (such as chatbots) to traditional learning methods."
+   },
+   {
+    "item": "UC4",
+    "construct": "UC",
+    "loading": 0.88,
+    "text": "Compared to my peers, I feel more confident in using AI tools for learning."
+   }
+  ],
+  "reliability": {
+   "AC": {
+    "alpha": 0.81,
+    "rho_a": 0.84,
+    "rho_c": 0.88,
+    "AVE": 0.72
+   },
+   "CD": {
+    "alpha": 0.88,
+    "rho_a": 0.88,
+    "rho_c": 0.91,
+    "AVE": 0.73
+   },
+   "DL": {
+    "alpha": 0.94,
+    "rho_a": 0.94,
+    "rho_c": 0.95,
+    "AVE": 0.82
+   },
+   "UC": {
+    "alpha": 0.9,
+    "rho_a": 0.9,
+    "rho_c": 0.93,
+    "AVE": 0.77
+   }
+  },
+  "htmt": {
+   "CD-AC": 0.74,
+   "DL-AC": 0.31,
+   "DL-CD": 0.46,
+   "UC-AC": 0.88,
+   "UC-CD": 0.78,
+   "UC-DL": 0.39
+  },
+  "fornell_larcker_diagonal_sqrtAVE": {
+   "AC": 0.85,
+   "CD": 0.86,
+   "DL": 0.9,
+   "UC": 0.87
+  },
+  "correlations": {
+   "CD-AC": 0.64,
+   "DL-AC": 0.27,
+   "DL-CD": 0.42,
+   "UC-AC": 0.76,
+   "UC-CD": 0.71,
+   "UC-DL": 0.37
+  },
+  "scale": "5-point Likert: 1 strongly disagree to 5 strongly agree"
+ },
+ "structural": {
+  "paths": [
+   {
+    "id": "H1",
+    "path": "DL -> CD",
+    "type": "direct",
+    "beta": 0.19,
+    "sd": 0.05,
+    "t": 3.69,
+    "ci90": [
+     0.1,
+     0.27
+    ],
+    "f2": 0.07,
+    "vif": 1.16
+   },
+   {
+    "id": "H2",
+    "path": "AC -> CD",
+    "type": "direct",
+    "beta": 0.22,
+    "sd": 0.05,
+    "t": 3.87,
+    "ci90": [
+     0.13,
+     0.32
+    ],
+    "f2": 0.04,
+    "vif": 2.44
+   },
+   {
+    "id": "H3",
+    "path": "DL -> UC",
+    "type": "direct",
+    "beta": 0.16,
+    "sd": 0.03,
+    "t": 4.59,
+    "ci90": [
+     0.1,
+     0.22
+    ],
+    "f2": 0.06,
+    "vif": 1.08
+   },
+   {
+    "id": "H4",
+    "path": "AC -> UC",
+    "type": "direct",
+    "beta": 0.72,
+    "sd": 0.03,
+    "t": 23.5,
+    "ci90": [
+     0.66,
+     0.76
+    ],
+    "f2": 1.25,
+    "vif": 1.08
+   },
+   {
+    "id": "H5",
+    "path": "UC -> CD",
+    "type": "direct",
+    "beta": 0.46,
+    "sd": 0.05,
+    "t": 7.86,
+    "ci90": [
+     0.37,
+     0.56
+    ],
+    "f2": 0.18,
+    "vif": 2.61
+   },
+   {
+    "id": "H6",
+    "path": "DL -> UC -> CD",
+    "type": "indirect",
+    "beta": 0.07,
+    "sd": 0.02,
+    "t": 3.82,
+    "ci90": [
+     0.04,
+     0.11
+    ]
+   },
+   {
+    "id": "H7",
+    "path": "AC -> UC -> CD",
+    "type": "indirect",
+    "beta": 0.33,
+    "sd": 0.04,
+    "t": 7.15,
+    "ci90": [
+     0.26,
+     0.41
+    ]
+   }
+  ],
+  "r2": {
+   "UC": 0.617,
+   "CD": 0.56
+  },
+  "q2_predict": {
+   "UC": 0.61,
+   "CD": 0.46
+  },
+  "srmr": 0.06,
+  "bootstrap_samples": 5000
+ },
+ "derived_by_us": {
+  "note": "Computed from published betas (direct + indirect). Not reported in the paper; label as derived in the UI.",
+  "total_effect_on_CD": {
+   "DL": 0.26,
+   "AC": 0.55,
+   "UC": 0.46
+  }
+ },
+ "flags_for_caveats": [
+  "Outcome is perceived/self-reported cognitive decline; no objective cognitive testing.",
+  "Cross-sectional, so associations rather than causation; 'cognitive decline' wording is stronger than the design supports.",
+  "Convenience sample, five Bangladeshi universities, 79% undergraduates, so not generalizable to 'future generations'.",
+  "Abstract says user characteristics 'fully mediated' the adoption-context path, but H2 (direct AC->CD, beta 0.22) is also significant, which implies PARTIAL mediation.",
+  "Table 3 note says all HTMT < 0.85, but UC-AC HTMT is 0.88 (below the 0.90 threshold, above 0.85).",
+  "AC and UC are highly correlated (r = 0.76; HTMT 0.88), so they may not be fully distinct constructs; AC->UC beta 0.72.",
+  "Table 5 mixes VIF, f2 and SRMR in one table; Tables 3/4 label a column 'DC' where 'CD' is meant.",
+  "Item wording for constructs is in Appendix A (not yet transcribed).",
+  "Scoring direction: UC items are worded as confidence in and preference for AI tools; the positive UC->CD path (beta 0.46) means MORE confident/AI-preferring students reported MORE decline, yet the Discussion says students with LOWER self-efficacy appear most susceptible.",
+  "Item overlap (our reading, not the paper's): CD2 ('I search for answers in AI instead of remembering') and DL4 ('I avoid doing tasks AI can do') describe similar behaviour; AC items read like habit/discomfort-without-AI, close to dependency. Overlap can inflate associations."
+ ]
+}

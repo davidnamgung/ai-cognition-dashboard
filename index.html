@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Habits and Perceived Cognitive Decline</title>
+<meta name="description" content="An interactive guide to a 2026 survey of 361 university students in Bangladesh: how AI reliance, adoption context and user characteristics relate to perceived cognitive decline.">
+<meta property="og:title" content="AI Habits and Perceived Cognitive Decline">
+<meta property="og:description" content="Routine AI use, more than heavy reliance, tracked students' sense that their thinking had slipped. An interactive guide to a 2026 study.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f1f3f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%224%22 y=%224%22 width=%226%22 height=%2224%22 rx=%223%22 fill=%22%232a78d6%22/%3E%3Crect x=%2213%22 y=%2210%22 width=%226%22 height=%2218%22 rx=%223%22 fill=%22%23eb6834%22/%3E%3Crect x=%2222%22 y=%2216%22 width=%226%22 height=%2212%22 rx=%223%22 fill=%22%231baf7a%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-level="plain">
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Icon sprite: simple 24px line icons drawn for this project -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.2c1.8.7 3 2.5 3 5.3"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3.5 16.5 16.5 3.5l4 4-13 13z"/><path d="M7.5 12.5l2 2M10.5 9.5l2 2M13.5 6.5l2 2"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2.5"/><circle cx="19.5" cy="12" r="2"/><path d="M6.6 7.3 10 10.4M6.6 16.7 10 13.6M14.5 12h3"/></symbol>
+  <symbol id="i-fork" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v1.5A3.5 3.5 0 0 0 9.5 12h5A3.5 3.5 0 0 0 18 8.5V7M12 12v5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M10 9.5v10"/></symbol>
+  <symbol id="i-glossary" viewBox="0 0 24 24"><path d="M5 20V5a1.5 1.5 0 0 1 1.5-1.5H19v14H6.5A1.5 1.5 0 0 0 5 19"/><path d="M9 8h6M9 11.5h4"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+</svg>
+
+<!-- Mobile top bar -->
+<header class="mbar">
+  <button class="icon-btn" type="button" id="open-nav" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
+  <span class="mbar-title">AI habits and perceived decline</span>
+  <button class="icon-btn" type="button" id="open-search" aria-label="Search the guide"><svg class="ic"><use href="#i-search"/></svg></button>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+
+<!-- Sidebar: search, grouped navigation, then separated utilities -->
+<aside class="sidebar" id="sidebar" aria-label="Guide navigation">
+  <div class="side-head">
+    <a class="brand" href="#overview">
+      <span class="brand-mark" aria-hidden="true"><i style="--c:var(--dl)"></i><i style="--c:var(--ac)"></i><i style="--c:var(--uc)"></i></span>
+      <span>AI habits and<br>perceived decline</span>
+    </a>
+    <button class="icon-btn close-nav" type="button" id="close-nav" aria-label="Close navigation"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+
+  <div class="search" role="search">
+    <label class="sr" for="search">Search the guide</label>
+    <svg class="ic search-ic" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="search" type="search" placeholder="Search" autocomplete="off" spellcheck="false"
+      role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
+    <kbd class="kbd" aria-hidden="true">/</kbd>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></ul>
+  </div>
+
+  <nav class="nav" aria-label="Sections">
+    <ul class="nav-list">
+      <li><a href="#overview" data-spy="overview"><svg class="ic"><use href="#i-compass"/></svg>Overview</a></li>
+    </ul>
+    <p class="nav-label" id="g-method">Method</p>
+    <ul class="nav-list" aria-labelledby="g-method">
+      <li><a href="#who" data-spy="who"><svg class="ic"><use href="#i-users"/></svg>Who answered</a></li>
+      <li><a href="#asked" data-spy="asked"><svg class="ic"><use href="#i-clipboard"/></svg>What they were asked</a></li>
+      <li><a href="#acc-measure" data-open="acc-measure" class="sub"><svg class="ic"><use href="#i-ruler"/></svg>Measurement quality</a></li>
+    </ul>
+    <p class="nav-label" id="g-find">Findings</p>
+    <ul class="nav-list" aria-labelledby="g-find">
+      <li><a href="#connect" data-spy="connect"><svg class="ic"><use href="#i-network"/></svg>How the ideas connect</a></li>
+      <li><a href="#routes" data-spy="routes"><svg class="ic"><use href="#i-fork"/></svg>Two routes</a></li>
+      <li><a href="#certainty" data-spy="certainty"><svg class="ic"><use href="#i-target"/></svg>How certain</a></li>
+    </ul>
+    <p class="nav-label" id="g-explore">Explore</p>
+    <ul class="nav-list" aria-labelledby="g-explore">
+      <li><a href="#explore" data-spy="explore"><svg class="ic"><use href="#i-sliders"/></svg>Try the model</a></li>
+      <li><a href="#acc-rate" data-open="acc-rate" class="sub"><svg class="ic"><use href="#i-check"/></svg>Rate yourself</a></li>
+    </ul>
+    <p class="nav-label" id="g-context">Context</p>
+    <ul class="nav-list" aria-labelledby="g-context">
+      <li><a href="#limits" data-spy="limits"><svg class="ic"><use href="#i-alert"/></svg>Limits and checks</a></li>
+    </ul>
+  </nav>
+
+  <div class="side-foot">
+    <a class="util" href="#sources" data-spy="sources"><svg class="ic"><use href="#i-book"/></svg>Sources and data</a>
+    <div class="util-row">
+      <span class="util-label"><svg class="ic"><use href="#i-type"/></svg>Reading level</span>
+      <div class="seg" role="group" aria-label="Reading level">
+        <button type="button" data-level="plain" aria-pressed="true">Plain</button>
+        <button type="button" data-level="detailed" aria-pressed="false">Detailed</button>
+      </div>
+    </div>
+    <button class="util" type="button" id="theme-btn" aria-label="Switch to dark theme"><svg class="ic"><use href="#i-moon"/></svg><span>Dark theme</span></button>
+  </div>
+</aside>
+
+<main id="main">
+
+<!-- ============ Overview ============ -->
+<section class="hero" id="overview" aria-labelledby="h-overview">
+  <div class="hero-text">
+    <p class="cite-line">Hoque, Chowdhury and Islam, Applied Cognitive Psychology, 2026</p>
+    <h1 id="h-overview">Routine AI use, more than heavy reliance, tracked students’ sense that their thinking had slipped</h1>
+    <p class="lede">A survey of 361 university students in Bangladesh tied AI use to a stronger feeling that their own memory and reasoning had weakened. How <span class="idea" style="--c:var(--ac)">routine AI had become</span> mattered about twice as much as <span class="idea" style="--c:var(--dl)">how heavily students leaned on it</span>.</p>
+    <div class="actions">
+      <a class="btn primary" href="#who">Start with who answered</a>
+      <a class="btn" href="#explore">Try the model</a>
+    </div>
+  </div>
+  <figure class="hero-fig panel" aria-labelledby="hero-fig-t">
+    <p class="fig-title" id="hero-fig-t">Total link with perceived decline</p>
+    <div id="hero-bars"></div>
+    <p class="fig-note">Standardized coefficients (β). Each total adds a direct link to its route through user characteristics, summed from the paper’s published paths.</p>
+  </figure>
+  <ul class="glance" id="glance"></ul>
+</section>
+
+<!-- ============ Method ============ -->
+<section class="sec" id="who" aria-labelledby="h-who">
+  <p class="sec-label"><svg class="ic"><use href="#i-users"/></svg>Who answered</p>
+  <h2 id="h-who">361 students from five universities completed the survey</h2>
+  <p class="prose">Questionnaires went out in classrooms and over WhatsApp, Imo and Messenger in June and July 2025. Of 500 handed out, 365 came back and 361 passed screening. Respondents were reached through university contacts, so this is a convenience sample.</p>
+  <div class="panel">
+    <div class="panel-head">
+      <p class="fig-title">Share of respondents</p>
+      <div class="seg seg-wide" id="demo-tabs" role="group" aria-label="Breakdown"></div>
+    </div>
+    <div id="demo-bars" class="hbars"></div>
+  </div>
+  <div class="acc" id="acc-demo" data-title="Show the counts as a table"><div id="demo-table" class="scroll-x"></div></div>
+</section>
+
+<section class="sec" id="asked" aria-labelledby="h-asked">
+  <p class="sec-label"><svg class="ic"><use href="#i-clipboard"/></svg>What they were asked</p>
+  <h2 id="h-asked">Sixteen statements measured four ideas</h2>
+  <p class="prose">Students rated each statement from 1, strongly disagree, to 5, strongly agree. The authors translated the scales into Bangla and back to check the wording. Throughout this guide each idea keeps its color.</p>
+  <div class="constructs" id="constructs"></div>
+  <div class="acc" id="acc-measure" data-title="Measurement quality: every reliability check passed" data-meta="For researchers">
+    <div class="measure-grid">
+      <div>
+        <h3 class="h3">Item loadings</h3>
+        <p class="small">How closely each statement tracks its idea. The usual cutoff is 0.70, shown dashed.</p>
+        <div id="loads"></div>
+      </div>
+      <div>
+        <h3 class="h3">Reliability and convergent validity</h3>
+        <p class="small">Alpha and composite reliability above 0.70 and AVE above 0.50 are the usual targets. All four ideas meet them.</p>
+        <div class="scroll-x" id="rel"></div>
+        <h3 class="h3 gap-top">Are the ideas distinct?</h3>
+        <p class="small">The HTMT ratio should stay under 0.90. The outlined cell, user characteristics with adoption context, comes closest at 0.88.</p>
+        <div class="hm" id="htmt" role="table" aria-label="HTMT ratios"></div>
+        <h3 class="h3 gap-top">Fit and explanatory power</h3>
+        <div class="scroll-x" id="fit"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Findings ============ -->
+<section class="sec" id="connect" aria-labelledby="h-connect">
+  <p class="sec-label"><svg class="ic"><use href="#i-network"/></svg>How the ideas connect</p>
+  <h2 id="h-connect">All seven predicted links held up</h2>
+  <p class="prose">Each arrow is a link estimated from all 361 answers at once, with the other arrows held constant. Thicker arrows are stronger links. Point at an arrow or a box to read it in plain language.</p>
+  <div class="panel">
+    <div class="chips" role="group" aria-label="Highlight a route">
+      <button type="button" class="chip" data-route="all">All links</button>
+      <button type="button" class="chip" data-route="dl">Dependency route</button>
+      <button type="button" class="chip" data-route="ac">Adoption route</button>
+    </div>
+    <div id="model-host"></div>
+    <div class="explain" id="panel" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="sec" id="routes" aria-labelledby="h-routes">
+  <p class="sec-label"><svg class="ic"><use href="#i-fork"/></svg>Two routes</p>
+  <h2 id="h-routes">Adoption context carries about twice the weight of dependency</h2>
+  <p class="prose">Each idea reaches perceived decline two ways: directly, and through <span class="idea" style="--c:var(--uc)">user characteristics</span>. Adding the two gives its total link. The paper reports the pieces, and the totals are our sums.</p>
+  <div class="panel">
+    <p class="fig-title">Total link with perceived decline, split by route</p>
+    <div class="legend" id="dec-legend"></div>
+    <div id="dec" class="dec"></div>
+  </div>
+  <div class="facts" id="dec-call"></div>
+  <div class="acc" id="acc-dec" data-title="Show the routes as a table"><div id="dec-table" class="scroll-x"></div></div>
+</section>
+
+<section class="sec" id="certainty" aria-labelledby="h-certainty">
+  <p class="sec-label"><svg class="ic"><use href="#i-target"/></svg>How certain</p>
+  <h2 id="h-certainty">Every estimate’s range stays above zero</h2>
+  <p class="prose">Dots are estimates. Lines span a 90% range from 5,000 resamples of the data. A range that stays clear of zero means the link is unlikely to be a fluke of this sample. It says nothing about cause.</p>
+  <div class="panel">
+    <div class="legend" id="f-legend"></div>
+    <div id="forest"></div>
+  </div>
+  <div class="acc" id="acc-forest" data-title="Show every estimate as a table"><div id="f-table" class="scroll-x"></div></div>
+</section>
+
+<!-- ============ Explore ============ -->
+<section class="sec" id="explore" aria-labelledby="h-explore">
+  <p class="sec-label"><svg class="ic"><use href="#i-sliders"/></svg>Try the model</p>
+  <h2 id="h-explore">Recombine the published links yourself</h2>
+  <p class="prose">Set where a student sits on <span class="idea" style="--c:var(--dl)">dependency</span> and <span class="idea" style="--c:var(--ac)">adoption context</span>, in standard deviations (SD) from the average. The bars show how the published links add up. Switch off the middle route to see the direct links alone.</p>
+  <div class="panel">
+    <div class="chips" id="presets" role="group" aria-label="Example students"></div>
+    <div class="ctl">
+      <div style="--c:var(--dl)"><label for="sl-dl">Dependency level</label><input type="range" id="sl-dl" min="-2" max="2" step="0.1" value="1"><div class="rv"><span>Below average</span><output id="v-dl" for="sl-dl"></output><span>Above average</span></div></div>
+      <div style="--c:var(--ac)"><label for="sl-ac">Adoption context</label><input type="range" id="sl-ac" min="-2" max="2" step="0.1" value="1"><div class="rv"><span>Below average</span><output id="v-ac" for="sl-ac"></output><span>Above average</span></div></div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="sc-hold"><span class="track" aria-hidden="true"></span>Hold user characteristics at the average</label>
+    <div class="legend" id="sc-legend"></div>
+    <div id="sc-chart"></div>
+    <p class="readout" id="sc-text" aria-live="polite"></p>
+  </div>
+  <p class="aside">Built from rounded, published coefficients, so it shows how the model’s pieces add up. It does not predict any individual student, and dependency and adoption context tend to move together (correlation 0.27)</p>
+  <div class="acc" id="acc-rate" data-title="Rate the sixteen statements yourself" data-meta="Nothing is saved">
+    <p class="small prose">Your averages are for curiosity only. The paper does not publish its sample averages, so there is nothing to compare them with, and this is not a diagnosis.</p>
+    <div class="srv" id="srv"></div>
+  </div>
+</section>
+
+<!-- ============ Context ============ -->
+<section class="sec" id="limits" aria-labelledby="h-limits">
+  <p class="sec-label"><svg class="ic"><use href="#i-alert"/></svg>Limits and checks</p>
+  <h2 id="h-limits">Four limits frame what the result can claim</h2>
+  <p class="prose">These come from how the study was designed. Read every finding above through them.</p>
+  <ul class="limits" id="limits-list"></ul>
+  <h3 class="h3 gap-top" id="h-checks">Four details in the paper worth verifying</h3>
+  <p class="small prose">Places where the published text and tables appear to disagree, found while redrawing the figures</p>
+  <div id="checks"></div>
+</section>
+
+<section class="sec" id="sources" aria-labelledby="h-sources">
+  <p class="sec-label"><svg class="ic"><use href="#i-book"/></svg>Sources and data</p>
+  <h2 id="h-sources">Every figure was redrawn from the published paper</h2>
+  <div class="cite" id="cite"></div>
+  <p class="prose small">The respondent-level data is not public. The paper says it is available from the corresponding author on reasonable request. Totals and percentage splits are our own arithmetic and are labeled as derived.</p>
+  <div class="actions">
+    <button type="button" class="btn" id="copy-json"><svg class="ic"><use href="#i-copy"/></svg>Copy the data as JSON</button>
+    <span class="small" id="copy-msg" role="status"></span>
+  </div>
+  <textarea class="json" id="json-box" readonly hidden aria-label="Study data as JSON"></textarea>
+  <div class="acc" id="acc-glossary" data-title="Glossary of terms"><dl class="gloss" id="glossary"></dl></div>
+</section>
+
+<footer class="foot">An independent portfolio project, not affiliated with the authors or the journal. Read the original paper for the full method and discussion.</footer>
+</main>
+
+<div id="tip" role="status" hidden></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
