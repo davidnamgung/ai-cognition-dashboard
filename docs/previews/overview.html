@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Application Overview Presentation — AI Habits &amp; Perceived Cognitive Decline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
+<style>
+:root {
+  --bg: #080b10;
+  --surface: #121821;
+  --surface-grad: linear-gradient(180deg, #17202d 0%, #10161f 100%);
+  --well: #0b0f16;
+  --ink: #eef3f8;
+  --ink-2: #a5b4c4;
+  --muted: #768799;
+  --line: rgba(238, 243, 248, 0.10);
+  --line-2: rgba(238, 243, 248, 0.18);
+  --dl: #529dff;
+  --ac: #f47647;
+  --uc: #24ca8f;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.5), 0 18px 44px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(900px 520px at 85% 0%, rgba(244, 118, 71, 0.14), transparent 68%),
+    radial-gradient(840px 520px at 15% 10%, rgba(82, 157, 255, 0.12), transparent 65%),
+    radial-gradient(640px 440px at 65% 95%, rgba(36, 202, 143, 0.08), transparent 70%);
+}
+
+/* Top progress bar */
+.deck-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 40; background: rgba(255,255,255,0.06); }
+.deck-progress-fill { height: 100%; width: 100%; transform-origin: left; background: linear-gradient(90deg, var(--dl), var(--ac) 52%, var(--uc)); transition: transform 320ms var(--ease-out); }
+
+/* Header chrome */
+.deck-bar {
+  position: fixed; top: 14px; left: 28px; right: 28px; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.deck-brand { display: inline-flex; align-items: center; gap: 10px; font: 600 13.5px/1 var(--sans); color: var(--ink-2); }
+.deck-mark { display: inline-flex; align-items: flex-end; gap: 2.5px; padding: 5px; border-radius: 7px; background: var(--surface); border: 1px solid var(--line-2); }
+.deck-mark i { width: 4px; border-radius: 2px; display: block; background: var(--c); }
+.deck-mark i:nth-child(1) { height: 14px; }
+.deck-mark i:nth-child(2) { height: 10px; }
+.deck-mark i:nth-child(3) { height: 7px; }
+.deck-meta { display: inline-flex; align-items: center; gap: 12px; font: 500 12px/1 var(--mono); color: var(--muted); }
+.deck-meta a {
+  color: var(--ink); text-decoration: none; padding: 7px 12px; border-radius: 999px;
+  background: var(--surface-grad); border: 1px solid var(--line-2);
+  transition: transform 140ms var(--ease-out), border-color 140ms ease;
+}
+.deck-meta a:hover { border-color: var(--dl); transform: translateY(-1px); }
+
+/* Deck viewport */
+.deck { position: relative; z-index: 1; height: 100%; width: 100%; }
+.slide {
+  position: absolute; inset: 0; padding: 76px 56px 84px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  opacity: 0; pointer-events: none; transform: translateX(28px) scale(0.985);
+  transition: opacity 320ms var(--ease-out), transform 360ms var(--ease-out);
+  overflow-y: auto;
+}
+.slide.prev { transform: translateX(-28px) scale(0.985); }
+.slide.active { opacity: 1; pointer-events: auto; transform: none; }
+
+.wrap { width: 100%; max-width: 1180px; margin: 0 auto; }
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 600 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--dl); padding: 6px 11px; border-radius: 999px;
+  background: rgba(82, 157, 255, 0.12); border: 1px solid rgba(82, 157, 255, 0.25);
+  margin-bottom: 14px;
+}
+h1 { font: 600 clamp(32px, 4.2vw, 52px)/1.06 var(--serif); letter-spacing: -0.025em; margin: 0 0 14px; text-wrap: balance; }
+h2 { font: 600 clamp(26px, 3vw, 38px)/1.12 var(--serif); letter-spacing: -0.02em; margin: 0 0 10px; text-wrap: balance; }
+.sub { font: 400 17px/1.55 var(--sans); color: var(--ink-2); max-width: 66ch; margin: 0 0 24px; }
+
+/* Grids & Frames */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.grid-hero { display: grid; grid-template-columns: 0.92fr 1.28fr; gap: 32px; align-items: center; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grid-mobile { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 22px; align-items: center; }
+
+.shot {
+  background: var(--surface-grad); border: 1px solid var(--line-2); border-radius: 16px;
+  padding: 10px; box-shadow: var(--shadow-card); overflow: hidden;
+}
+.shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.shot.phone { max-width: 310px; margin: 0 auto; border-radius: 26px; padding: 10px; }
+.shot.phone img { border-radius: 18px; }
+.cap {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 6px 2px; font-size: 13px; color: var(--ink-2);
+}
+.cap b { color: var(--ink); font-weight: 600; }
+.cap span { font: 500 11.5px/1 var(--mono); color: var(--muted); }
+
+.card {
+  background: var(--surface-grad); border: 1px solid var(--line-2); border-radius: 14px;
+  padding: 18px 20px; box-shadow: var(--shadow-card);
+}
+.card h3 { font: 600 15.5px/1.3 var(--sans); margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+.card h3 i { width: 9px; height: 9px; border-radius: 3px; background: var(--c, var(--dl)); flex: none; }
+.card p { font-size: 14px; color: var(--ink-2); margin: 0; line-height: 1.5; }
+.kpi { font: 600 26px/1.1 var(--mono); color: var(--ink); margin-bottom: 4px; }
+.kpi-label { font: 600 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.sw {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 9px;
+  background: var(--well); border: 1px solid var(--line); font: 500 12px/1 var(--mono);
+}
+.sw i { width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
+
+.motion-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 14px; }
+.motion-tbl th, .motion-tbl td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.motion-tbl th { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.motion-tbl td:nth-child(2), .motion-tbl td:nth-child(3) { font-family: var(--mono); font-size: 12.5px; color: var(--dl); }
+
+/* Bottom Controls */
+.controls {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 30;
+  display: inline-flex; align-items: center; gap: 10px; padding: 7px 10px;
+  border-radius: 999px; background: rgba(18, 24, 33, 0.86);
+  backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--line-2); box-shadow: var(--shadow-card);
+}
+.nav-btn {
+  width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); cursor: pointer; font-size: 16px;
+  display: inline-grid; place-items: center;
+  transition: transform 120ms var(--ease-out), border-color 140ms ease;
+}
+.nav-btn:hover { border-color: var(--dl); }
+.nav-btn:active { transform: scale(0.94); }
+.dots { display: inline-flex; gap: 7px; padding: 0 6px; }
+.dot-btn {
+  width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px;
+  background: rgba(238, 243, 248, 0.25); cursor: pointer;
+  transition: width 220ms var(--ease-out), background-color 180ms ease;
+}
+.dot-btn[aria-current="true"] { width: 24px; background: var(--dl); }
+.counter { font: 500 12px/1 var(--mono); color: var(--muted); padding: 0 6px; min-width: 44px; text-align: center; }
+
+@media (max-width: 960px) {
+  .slide { padding: 72px 20px 84px; justify-content: flex-start; }
+  .grid-2, .grid-hero, .grid-3, .grid-4, .grid-mobile { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide { transform: none; transition: opacity 160ms ease; }
+}
+</style>
+</head>
+<body>
+<div class="deck-progress"><div class="deck-progress-fill" id="pf"></div></div>
+
+<header class="deck-bar">
+  <div class="deck-brand">
+    <span class="deck-mark" aria-hidden="true"><i style="--c:var(--dl)"></i><i style="--c:var(--ac)"></i><i style="--c:var(--uc)"></i></span>
+    <span>AI Cognition Dashboard · Application Overview</span>
+  </div>
+  <div class="deck-meta">
+    <span>← / → keys to navigate</span>
+    <a href="../../index.html">Open Live App ↗</a>
+  </div>
+</header>
+
+<main class="deck" id="deck">
+
+  <!-- SLIDE 1: Title & Vision -->
+  <section class="slide active" data-title="Overview">
+    <div class="wrap grid-hero">
+      <div>
+        <span class="kicker">Application Overview · 2026</span>
+        <h1>AI Habits &amp; Perceived Cognitive Decline</h1>
+        <p class="sub">An interactive, zero-dependency editorial research dashboard translating a 2026 PLS-SEM study of 361 university students into a dimensional, tactile web application.</p>
+        <div class="grid-2" style="gap:12px">
+          <div class="card"><div class="kpi-label">Study Scope</div><div class="kpi">N = 361</div><p>5 universities · 16 Likert items · 7 structural paths</p></div>
+          <div class="card"><div class="kpi-label">Headline Ratio</div><div class="kpi">2.1×</div><p>Routine adoption (0.55) vs. heavy reliance (0.26)</p></div>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="01-hero-light.png" alt="Elevated Light Mode Hero and Telemetry Strip">
+        <figcaption class="cap"><b>Primary Masthead &amp; Telemetry Strip</b><span>Light Mode · 1440×900</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: Design System & 3-Tier Depth -->
+  <section class="slide" data-title="Design System">
+    <div class="wrap">
+      <span class="kicker">Visual Architecture</span>
+      <h2>Three-tier physical depth replaces flat wireframes</h2>
+      <p class="sub">Built on a Primitive → Semantic → Component token layer with recessed wells, directional top-lit porcelain cards, floating glass chrome, and an editorial tri-stack font pairing.</p>
+      <div class="grid-3">
+        <div class="card" style="--c:var(--dl)">
+          <h3><i></i>Tier 1 · Recessed Wells</h3>
+          <p>Search inputs, bar tracks, segmented trays, slider cards, and the dot-grid model stage use dual inset shadows to sit visibly beneath the card plane.</p>
+        </div>
+        <div class="card" style="--c:var(--ac)">
+          <h3><i></i>Tier 2 · Porcelain Cards</h3>
+          <p>Panels, KPI tiles, construct cards, and limits combine subtle top-to-bottom gradients, crisp <code>1px</code> top specular edges, and dual contact + ambient shadows.</p>
+        </div>
+        <div class="card" style="--c:var(--uc)">
+          <h3><i></i>Tier 3 · Floating Chrome</h3>
+          <p>Frosted translucent sidebar, origin-aware tooltips, and focal hero chart lift cleanly over the canvas with <code>prefers-reduced-transparency</code> fallbacks.</p>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <h3>Editorial Tri-Stack Typography</h3>
+          <p><strong>Source Serif 4</strong> (optical display + reading prose) · <strong>IBM Plex Sans</strong> (interface labels &amp; controls) · <strong>JetBrains Mono</strong> (standardized β, R², SRMR, 90% CIs, and item codes).</p>
+        </div>
+        <div class="card">
+          <h3>WCAG-Calibrated Data Palette</h3>
+          <p>Color-blind separated construct slots kept consistent across every chart, underline, and tooltip:</p>
+          <div class="swatches">
+            <span class="sw" style="--c:#1e62c6"><i></i>Dependency</span>
+            <span class="sw" style="--c:#d94f1e"><i></i>Adoption</span>
+            <span class="sw" style="--c:#0c895d"><i></i>User Profile</span>
+            <span class="sw" style="--c:#131e2b"><i></i>Decline</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: Light & Dark Mode -->
+  <section class="slide" data-title="Light &amp; Dark Modes">
+    <div class="wrap">
+      <span class="kicker">Dual Theme Calibration</span>
+      <h2>Crafted light and dark surfaces with dynamic browser chrome</h2>
+      <p class="sub">Dark mode switches to layered obsidian slate surfaces with calibrated specular top edges, high-contrast data ink, and synchronized <code>theme-color</code> meta updates.</p>
+      <div class="grid-2">
+        <figure class="shot">
+          <img src="01-hero-light.png" alt="Light mode hero">
+          <figcaption class="cap"><b>Light Theme</b><span>#e7ecf1 Studio Ground → Porcelain Cards</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="02-hero-dark.png" alt="Dark mode hero">
+          <figcaption class="cap"><b>Dark Theme</b><span>#080b10 Deep Slate → Elevated Glass &amp; Specular Edges</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: Plain vs Detailed Mode -->
+  <section class="slide" data-title="Plain vs Detailed">
+    <div class="wrap">
+      <span class="kicker">Progressive Statistical Disclosure</span>
+      <h2>Plain mode for storytelling, Detailed mode for researchers</h2>
+      <p class="sub">Switching the sliding <strong>Plain | Detailed</strong> pill immediately reveals direct/indirect decomposition equations, Q² predict, VIF, HTMT max, Cronbach’s α, AVE, item loadings (λ), and live simulator algebra.</p>
+      <div class="grid-2">
+        <figure class="shot">
+          <img src="03-hero-detailed-mode.png" alt="Detailed mode hero and telemetry">
+          <figcaption class="cap"><b>Hero &amp; Telemetry in Detailed Mode</b><span>Equations + Q² + Max VIF + Active Pill</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="04-method-statements-detailed.png" alt="Survey statements with factor loadings">
+          <figcaption class="cap"><b>Survey Statements with Psychometrics</b><span>α · AVE · Per-Item λ Loadings</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: Interactive PLS-SEM Path Model -->
+  <section class="slide" data-title="PLS-SEM Path Model">
+    <div class="wrap">
+      <span class="kicker">Interactive Structural Equation Model</span>
+      <h2>Recessed dot-grid canvas with live route flow</h2>
+      <p class="sub">Each arrow scales by standardized β. Selecting a route dims non-active paths, animates directional flow dashes, embeds R² inside mediator/outcome nodes, and bridges explanations with a subtle blur crossfade.</p>
+      <div class="grid-2">
+        <figure class="shot">
+          <img src="05-path-model-light.png" alt="Path model light mode">
+          <figcaption class="cap"><b>Adoption Route Active (Light)</b><span>β = 0.72 → 0.46 · Mediated β = 0.33</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="06-path-model-dark.png" alt="Path model dark mode">
+          <figcaption class="cap"><b>Adoption Route Active (Dark)</b><span>Lifted SVG Cards · Animated Signal Pulses</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: Uncertainty & Scenario Simulator -->
+  <section class="slide" data-title="Certainty &amp; Simulator">
+    <div class="wrap">
+      <span class="kicker">Statistical Certainty &amp; Live Recombination</span>
+      <h2>5,000-resample confidence intervals &amp; real-time model explorer</h2>
+      <p class="sub">Readers verify every estimate’s 90% bootstrap range stays clear of zero, then drag Dependency and Adoption sliders (or toggle mediation off) to watch diverging SD contributions glide live.</p>
+      <div class="grid-2">
+        <figure class="shot">
+          <img src="07-certainty-forest-plot.png" alt="Forest plot with 90 percent confidence intervals">
+          <figcaption class="cap"><b>Bootstrap Forest Plot</b><span>5,000 Resamples · 90% CI · Inline t &amp; f²</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="08-scenario-simulator.png" alt="Interactive scenario simulator">
+          <figcaption class="cap"><b>Interactive Model Simulator</b><span>Sculpted Sliders · Live Formula Readout</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: Rigor, Motion Engineering & Mobile Craft -->
+  <section class="slide" data-title="Motion &amp; Mobile Craft">
+    <div class="wrap grid-mobile">
+      <div>
+        <span class="kicker">Craft, Restraint &amp; Responsiveness</span>
+        <h2>Purposeful motion, honest caveats, native mobile feel</h2>
+        <p class="sub">Every transition follows Emil Kowalski &amp; Apple fluid-interface discipline: custom <code>--ease-out</code> curves, faster exits than enters, instant <code>0ms</code> keyboard search, and full mobile-native viewport hygiene.</p>
+        <div class="card">
+          <table class="motion-tbl">
+            <thead><tr><th>Interaction</th><th>Timing</th><th>Treatment</th></tr></thead>
+            <tbody>
+              <tr><td>Hero wave entrance</td><td>0 → 260ms</td><td>Non-uniform shrinking gaps, one-shot</td></tr>
+              <tr><td>Segmented &amp; Nav pills</td><td>240–260ms</td><td>GPU <code>translateX / Y</code> glide, interruptible</td></tr>
+              <tr><td>Grid accordions</td><td>260ms / 190ms</td><td><code>grid-template-rows</code>, faster close</td></tr>
+              <tr><td>Tooltips</td><td>135ms / 0ms</td><td>Scale 0.96 entry + instant neighbor skip</td></tr>
+              <tr><td>Keyboard search (<code>/</code>)</td><td>0ms</td><td>Instant display — never delays power users</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="shot" style="margin-top:16px">
+          <img src="09-limits-and-checks.png" alt="Study limitations and verification checks">
+          <figcaption class="cap"><b>Transparent Study Limits &amp; Table Checks</b><span>4 Design Limits · 4 Discrepancy Flags</span></figcaption>
+        </figure>
+      </div>
+      <figure class="shot phone">
+        <img src="10-mobile-responsive.png" alt="Mobile responsive view at 390px">
+        <figcaption class="cap"><b>Mobile Ready</b><span>390px · Zero Overflow</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<nav class="controls" aria-label="Slide navigation">
+  <button class="nav-btn" type="button" id="prev" aria-label="Previous slide">←</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter">1 / 7</span>
+  <button class="nav-btn" type="button" id="next" aria-label="Next slide">→</button>
+</nav>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const dotsHost = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const pf = document.getElementById('pf');
+  let cur = 0;
+
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dot-btn';
+    b.setAttribute('aria-label', 'Go to slide ' + (i + 1) + ': ' + s.dataset.title);
+    b.addEventListener('click', () => go(i));
+    dotsHost.append(b);
+  });
+  const dots = [...dotsHost.children];
+
+  function go(idx) {
+    cur = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === cur);
+      s.classList.toggle('prev', i < cur);
+    });
+    dots.forEach((d, i) => d.setAttribute('aria-current', String(i === cur)));
+    counter.textContent = `${cur + 1} / ${slides.length}`;
+    pf.style.transform = `scaleX(${(cur + 1) / slides.length})`;
+  }
+
+  document.getElementById('prev').addEventListener('click', () => go(cur - 1));
+  document.getElementById('next').addEventListener('click', () => go(cur + 1));
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') { e.preventDefault(); go(0); }
+    if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+  });
+  go(0);
+})();
+</script>
+</body>
+</html>

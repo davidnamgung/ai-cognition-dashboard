@@ -35,25 +35,30 @@ Each section opens with a short label naming the section (it matches the sidebar
 
 ## Visual system
 
-- **Color:** a cool grey ground and slate ink keep the page calm. The three data colors (blue for dependency, orange for adoption context, aqua for user characteristics, ink for the outcome) were checked for color-blind separation with a palette validator. Aqua is below 3:1 contrast on white, so every chart that uses it also has visible labels and a table.
-- **Type:** Source Serif 4 for reading text and headlines, IBM Plex Sans for the interface, labels and numbers. Numbers use tabular figures so they line up.
-- **Boxes:** only figures sit in boxed panels. The four groups of statements are separated by colored rules instead, so the page does not become a wall of identical cards.
-- **Icons:** each navigation item and section label carries a simple line icon drawn for this project, so groups can be scanned without reading.
+- **Three-tier depth architecture:** Built on primitive → semantic → component tokens separating recessed wells (`--well`, dual inset shadows for search, bar tracks, segmented trays, slider cards, and the dot-grid path stage), elevated porcelain/slate cards (`--surface-grad` with `1px` top specular highlights and contact + ambient shadows), and floating translucent chrome (`backdrop-filter` sidebar and tooltips with `prefers-reduced-transparency` fallbacks).
+- **Color:** A cool slate-tinted studio ground (`#e7ecf1` light / `#080b10` dark) gives cards crisp lift. The three data colors (cobalt blue for dependency, vermilion for adoption context, emerald-teal `#0c895d` for user characteristics, ink for the outcome) keep color-blind separation while meeting >= 3:1 contrast on light surfaces; every chart also carries direct numeric labels and an accordion table.
+- **Typography (Editorial Tri-Stack):** Source Serif 4 (optical sizing + tightened display tracking) for headlines and reading prose, IBM Plex Sans for UI controls, and JetBrains Mono (`tabular-nums`) for coefficients (`β`), fit indices (`R²`, `SRMR`, `Q²`), confidence intervals, and item codes.
+- **Plain vs. Detailed reading levels:** Plain mode keeps narrative charts clean for general readers. Detailed mode progressively reveals path equations, `Q² predict`, `VIF`, `HTMT max`, Cronbach's `α`, `AVE`, item factor loadings (`λ`), `t`-statistics, `f²` effect sizes, and the live scenario regression formula.
+- **Icons:** Each navigation item and section label carries a crisp 24px line icon drawn for this project, so groups can be scanned without reading.
 
 ## Motion
 
-There is one automatic animation: the headline chart's bars grow in once when the page loads. Every other movement answers something the reader did:
+Motion follows fluid-interface restraint: a single non-uniform choreographed wave on page load, once-only viewport reveals (`10px` rise), and responsive transitions answering direct user input:
 
 | Interaction | Motion | Why |
 |---|---|---|
-| Open an accordion | Height and opacity, 260 ms, strong ease-out | Shows where the content came from |
-| Switch a breakdown | Bars resize, 420 ms | Shows what changed between breakdowns |
-| Move a slider | Segments slide, 220 ms | Connects the input to the result |
-| Press a button | Scales to 97% | Confirms the press |
-| Open the phone menu | Slides in, 300 ms drawer curve | Shows where the menu lives |
-| Jump from search | Target briefly highlights | Shows where you landed |
+| Hero entrance | Non-uniform shrinking wave (`0 → 260ms`, `--ease-out`) | Reads as one gesture instead of a mechanical queue |
+| Open / close an accordion | CSS Grid `grid-template-rows` (`260ms` open / `190ms` close) | Smooth height animation; exit faster than enter |
+| Switch reading level or breakdown | Sliding physical pill thumb (`240ms`, `translateX`) + bar `scaleX` (`420ms`) | Continuous spatial tracking across controls |
+| Scroll between sections | Sliding sidebar indicator rail (`260ms`) + GPU `scaleX` reading progress | Preserves wayfinding continuity |
+| Switch path model route | Active route signal pulses + `160ms` blur-masked explanation crossfade | Connects causal direction and prevents copy flicker |
+| Hover data marks | Origin-aware frosted tooltip (`135ms`) with `[data-instant]` neighbor skip | Crisp initial reveal, instant scanning across adjacent marks |
+| Move a slider | Sculpted thumb feedback + smooth diverging bar transitions (`200ms`) | Ties parameter changes directly to contribution bars |
+| Press a button or chip | `translateY(1px) scale(0.98)` (`120ms`) | Confirms physical press immediately on pointer-down |
+| Open the phone menu | Slides in (`320ms`, `--ease-drawer`) | Shows where the drawer lives |
+| Jump from search | Target briefly highlights (`1400ms`) | Shows where you landed |
 
-Search results appear instantly, with no animation, because they are used often and from the keyboard. With reduced motion turned on in the operating system, everything settles at once.
+Search results (`/`) appear instantly (`0ms`), with no animation, because keyboard navigation is high-frequency. Under `prefers-reduced-motion: reduce`, movement and stagger collapse into gentle `180ms` opacity crossfades rather than jarring hard cuts.
 
 ## Accessibility
 

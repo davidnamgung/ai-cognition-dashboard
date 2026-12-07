@@ -41,10 +41,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- constructs and paths ---------- */
 const CON = {
-  DL: { name: 'Dependency level', short: 'dependency', col: 'var(--dl)', gloss: 'How much a student leans on AI for tasks and for thinking' },
-  AC: { name: 'Adoption context', short: 'adoption context', col: 'var(--ac)', gloss: 'How routine AI is in study, and how uncomfortable work feels without it' },
-  UC: { name: 'User characteristics', short: 'user characteristics', col: 'var(--uc)', gloss: 'Confidence with AI tools and a preference for them over traditional learning' },
-  CD: { name: 'Perceived cognitive decline', short: 'perceived decline', col: 'var(--cd)', gloss: 'A student’s own sense that thinking and memory have weakened, reported in a survey rather than measured by a test' }
+  DL: { name: 'Dependency level', short: 'dependency', col: 'var(--dl)', r2: null, gloss: 'How much a student leans on AI for tasks and for thinking' },
+  AC: { name: 'Adoption context', short: 'adoption context', col: 'var(--ac)', r2: null, gloss: 'How routine AI is in study, and how uncomfortable work feels without it' },
+  UC: { name: 'User characteristics', short: 'user characteristics', col: 'var(--uc)', r2: 'R² = ' + D.structural.r2.UC.toFixed(2), gloss: 'Confidence with AI tools and a preference for them over traditional learning' },
+  CD: { name: 'Perceived cognitive decline', short: 'perceived decline', col: 'var(--cd)', r2: 'R² = ' + D.structural.r2.CD.toFixed(2), gloss: 'A student’s own sense that thinking and memory have weakened, reported in a survey rather than measured by a test' }
 };
 const P = {};
 D.structural.paths.forEach(p => { P[p.id] = Object.assign({}, p, { b: p.beta, lo: p.ci90[0], hi: p.ci90[1], from: p.path.split(' -> ')[0] }); });
@@ -71,21 +71,55 @@ const PLAIN = {
   H7: 'A large part of adoption context’s link with perceived decline travels through user characteristics, more than its direct link.'
 };
 
-/* ---------- tooltip ---------- */
+/* ---------- sliding segmented control thumb ---------- */
+function syncSeg(seg) {
+  if (!seg) return;
+  const thumb = $('.seg-thumb', seg);
+  const active = $('button[aria-pressed="true"]', seg);
+  if (!thumb || !active) return;
+  if (active.offsetTop > 6) {
+    thumb.style.opacity = '0';
+    return;
+  }
+  thumb.style.opacity = '1';
+  thumb.style.width = active.offsetWidth + 'px';
+  thumb.style.transform = `translateX(${active.offsetLeft}px)`;
+}
+function observeSeg(seg) {
+  if (!seg) return;
+  new ResizeObserver(() => syncSeg(seg)).observe(seg);
+  requestAnimationFrame(() => syncSeg(seg));
+}
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => $$('.seg').forEach(syncSeg));
+}
+
+/* ---------- origin-aware tooltip with instant neighbor skip ---------- */
 const tipEl = $('#tip');
-const hideTip = () => { tipEl.hidden = true; };
+let tipOpen = false, tipHideTimer = null;
+function showTipAt(x, y, title, rows) {
+  clearTimeout(tipHideTimer);
+  tipEl.replaceChildren(
+    h('div', { class: 'tt', text: title }),
+    ...rows.map(r => h('div', { class: 'tr' }, h('span', { class: 'tk', text: r[0] }), h('strong', { text: r[1] })))
+  );
+  if (tipOpen) tipEl.setAttribute('data-instant', '');
+  else tipEl.removeAttribute('data-instant');
+  tipEl.classList.add('show');
+  const w = tipEl.offsetWidth, hh = tipEl.offsetHeight;
+  tipEl.style.left = Math.max(10, Math.min(x + 14, innerWidth - w - 10)) + 'px';
+  tipEl.style.top = (y - hh - 14 < 10 ? y + 18 : y - hh - 14) + 'px';
+  tipOpen = true;
+}
+function hideTip() {
+  tipEl.classList.remove('show');
+  tipHideTimer = setTimeout(() => { tipOpen = false; }, 160);
+}
 function tip(el, title, rows) {
   el.setAttribute('data-tipped', '');
-  const show = (x, y) => {
-    tipEl.replaceChildren(h('div', { class: 'tt', text: title }), ...rows.map(r => h('div', { class: 'tr' }, h('span', { class: 'tk', text: r[0] }), h('strong', { text: r[1] }))));
-    tipEl.hidden = false;
-    const w = tipEl.offsetWidth, hh = tipEl.offsetHeight;
-    tipEl.style.left = Math.max(8, Math.min(x + 14, innerWidth - w - 8)) + 'px';
-    tipEl.style.top = (y - hh - 12 < 8 ? y + 18 : y - hh - 12) + 'px';
-  };
-  el.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') show(e.clientX, e.clientY); });
+  el.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') showTipAt(e.clientX, e.clientY, title, rows); });
   el.addEventListener('pointerleave', hideTip);
-  el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); show(r.left + r.width / 2, r.top); });
+  el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); showTipAt(r.left + r.width / 2, r.top, title, rows); });
   el.addEventListener('blur', hideTip);
 }
 addEventListener('scroll', hideTip, { passive: true });
@@ -101,7 +135,7 @@ function mount(host, fn) {
   new ResizeObserver(run).observe(host); run();
 }
 
-/* ---------- accordions: built from .acc[data-title] ---------- */
+/* ---------- accordions: smooth grid-height collapse ---------- */
 const ACC = {};
 function buildAccordion(el) {
   const id = el.id, kids = [...el.childNodes];
@@ -125,10 +159,12 @@ function buildAccordion(el) {
 function setLevel(l) {
   document.body.dataset.level = l;
   $$('.seg [data-level]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.level === l)));
-  showPanel(panelId);
+  syncSeg($('#level-seg'));
+  showPanel(panelId, true);
   try { localStorage.setItem('lvl', l); } catch (e) {}
 }
 $$('.seg [data-level]').forEach(x => x.addEventListener('click', () => setLevel(x.dataset.level)));
+observeSeg($('#level-seg'));
 
 const themeBtn = $('#theme-btn');
 const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -136,6 +172,10 @@ function syncThemeBtn() {
   const d = isDark();
   themeBtn.replaceChildren(icon(d ? 'i-sun' : 'i-moon'), h('span', { text: d ? 'Light theme' : 'Dark theme' }));
   themeBtn.setAttribute('aria-label', d ? 'Switch to light theme' : 'Switch to dark theme');
+  const col = d ? '#080b10' : '#e7ecf1';
+  const mL = $('#meta-theme-light'), mD = $('#meta-theme-dark');
+  if (mL) mL.setAttribute('content', col);
+  if (mD) mD.setAttribute('content', col);
 }
 themeBtn.addEventListener('click', () => {
   const next = isDark() ? 'light' : 'dark';
@@ -150,29 +190,70 @@ syncThemeBtn();
 (function hero() {
   const host = $('#hero-bars'), MAX = 0.6;
   const rows = [
-    { k: 'AC', segs: [[b('H2'), 'var(--ac)', 'Direct'], [b('H7'), 'var(--uc)', 'Through user characteristics']], total: TOT.AC },
-    { k: 'DL', segs: [[b('H1'), 'var(--dl)', 'Direct'], [b('H6'), 'var(--uc)', 'Through user characteristics']], total: TOT.DL }];
+    {
+      k: 'AC', total: TOT.AC,
+      eq: `Direct H2 (${f2(b('H2'))}) + Indirect H7 (${f2(b('H4'))} × ${f2(b('H5'))} = ${f2(b('H7'))})`,
+      segs: [[b('H2'), 'var(--ac)', 'Direct'], [b('H7'), 'var(--uc)', 'Through user characteristics']]
+    },
+    {
+      k: 'DL', total: TOT.DL,
+      eq: `Direct H1 (${f2(b('H1'))}) + Indirect H6 (${f2(b('H3'))} × ${f2(b('H5'))} = ${f2(b('H6'))})`,
+      segs: [[b('H1'), 'var(--dl)', 'Direct'], [b('H6'), 'var(--uc)', 'Through user characteristics']]
+    }
+  ];
+  const delays = [[200, 290], [340, 395]]; // non-uniform wave
   rows.forEach((r, i) => {
-    const d = i * 140;
     host.append(h('div', { class: 'hb-row' },
-      h('span', { class: 'hb-name', text: CON[r.k].name }),
-      h('span', { class: 'hb-val', style: '--d:' + d + 'ms', text: f2(r.total) }),
+      h('span', { class: 'hb-name', style: '--c:' + CON[r.k].col }, h('i'), CON[r.k].name),
+      h('span', { class: 'hb-val', style: '--d:' + delays[i][0] + 'ms', text: f2(r.total) }),
+      h('span', { class: 'hb-eq d-only', text: r.eq }),
       h('div', { class: 'hb-track' }, r.segs.map(([v, c, name], j) => {
-        const s = h('div', { class: 'hb-seg hit', tabindex: '0', style: '--c:' + c + ';--d:' + (d + j * 90) + 'ms;width:' + (v / MAX * 100) + '%', 'aria-label': CON[r.k].name + ', ' + name.toLowerCase() + ' ' + f2(v) });
-        tip(s, CON[r.k].name, [[name, f2(v)], ['Total', f2(r.total)]]);
+        const s = h('div', {
+          class: 'hb-seg hit', tabindex: '0',
+          style: '--c:' + c + ';--d:' + delays[i][j] + 'ms;width:' + (v / MAX * 100) + '%',
+          'aria-label': CON[r.k].name + ', ' + name.toLowerCase() + ' ' + f2(v),
+          text: v >= 0.14 ? f2(v) : ''
+        });
+        tip(s, CON[r.k].name, [[name, f2(v)], ['Total β', f2(r.total)]]);
         return s;
       }))));
   });
   host.append(h('div', { class: 'hb-axis' }, [0, .2, .4, .6].map(t => h('span', { style: 'left:' + (t / MAX * 100) + '%', text: t.toFixed(1) }))));
-  host.append(h('p', { class: 'hb-ratio' }, h('b', { text: (TOT.AC / TOT.DL).toFixed(1) + ' times' }), ' larger for adoption context. Aqua marks the share that runs through user characteristics'));
+  host.append(h('div', { class: 'hb-legend' },
+    h('span', { style: '--c:var(--ac)' }, h('i'), 'Adoption direct'),
+    h('span', { style: '--c:var(--dl)' }, h('i'), 'Dependency direct'),
+    h('span', { style: '--c:var(--uc)' }, h('i'), 'Via user characteristics')));
+  host.append(h('p', { class: 'hb-ratio' },
+    h('b', { text: (TOT.AC / TOT.DL).toFixed(1) + '× larger total effect' }),
+    ' for adoption context than dependency—and ',
+    h('b', { text: Math.round(b('H7') / TOT.AC * 100) + '%' }),
+    ' of it runs through user characteristics.'));
   if (!reduce) { host.classList.add('enter'); setTimeout(() => host.classList.remove('enter'), 1400); }
+
+  const S = D.structural;
+  const maxVif = Math.max(...S.paths.filter(p => p.vif != null).map(p => p.vif));
+  const maxHtmt = Math.max(...Object.values(D.measurement.htmt));
+  const retPct = Math.round(D.source.valid_n / D.source.distributed * 100);
+  const tel = [
+    ['Valid Sample', String(N), '5 universities · ' + retPct + '% valid rate', `${D.source.distributed} sent · ${D.source.returned} returned · ${D.source.returned - N} screened`],
+    ['Variance Explained', (S.r2.CD * 100).toFixed(1) + '%', 'R² = ' + f2(S.r2.CD) + ' on perceived decline', `UC R² = ${S.r2.UC.toFixed(3)} · Q² predict = ${f2(S.q2_predict.CD)}`],
+    ['Model Fit (SRMR)', f2(S.srmr), 'Below 0.08 fit threshold', `Max VIF = ${f2(maxVif)} · HTMT max = ${f2(maxHtmt)}`],
+    ['Bootstrap Resamples', S.bootstrap_samples.toLocaleString(), 'All 7 paths clear of zero', 'SmartPLS 4.0 · 90% CI · all p < .001']
+  ];
+  $('#telemetry').append(...tel.map(t => h('div', { class: 'tel-cell' },
+    h('span', { class: 'tel-k', text: t[0] }),
+    h('span', { class: 'tel-v', text: t[1] }),
+    h('span', { class: 'tel-s', text: t[2] }),
+    h('span', { class: 'tel-d d-only', text: t[3] }))));
 
   const glance = [
     ['var(--ink)', 'All seven predicted links held up', 'Every link the authors proposed was positive and clear of zero', '#connect', 'See the model'],
     ['var(--uc)', Math.round(b('H7') / TOT.AC * 100) + '% of the adoption link runs through one profile', 'Confidence with and preference for AI tools sits in the middle of the strongest route', '#routes', 'Compare the routes'],
     ['var(--ac)', 'A snapshot of how students feel', 'Self-reported answers from one survey show patterns. They cannot show that AI caused decline.', '#limits', 'Read the limits']];
-  $('#glance').append(...glance.map(g => h('li', {}, h('a', { href: g[3] },
-    h('span', { class: 'g-k' }, h('i', { style: '--c:' + g[0] }), g[1]), h('span', { class: 'g-v', text: g[2] }), h('span', { class: 'g-go', text: g[4] })))));
+  $('#glance').append(...glance.map(g => h('li', {}, h('a', { href: g[3], style: '--c:' + g[0] },
+    h('span', { class: 'g-k' }, h('i'), g[1]),
+    h('span', { class: 'g-v', text: g[2] }),
+    h('span', { class: 'g-go' }, g[4], ' ', h('span', { 'aria-hidden': 'true', text: '→' }))))));
 })();
 
 /* ---------- who answered ---------- */
@@ -184,14 +265,14 @@ syncThemeBtn();
   function draw(key) {
     const rows = rowsFor(key), dim = dims.find(d => d[0] === key);
     $$('button', tabs).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === key)));
+    syncSeg(tabs);
     const existing = $$('.hrow', bars);
-    // reuse rows so fills transition between breakdowns
     while (existing.length < rows.length) { const r = h('div', { class: 'hrow hit', tabindex: '0' }, h('div', { class: 'hl' }), h('div', { class: 'htrack' }, h('div', { class: 'hfill', style: 'transform:scaleX(0)' })), h('div', { class: 'hv' })); bars.append(r); existing.push(r); }
     existing.forEach((r, i) => {
       if (i >= rows.length) { r.remove(); return; }
       const [name, n] = rows[i], pct = n / N * 100;
       $('.hl', r).textContent = name;
-      $('.hv', r).replaceChildren(h('b', { text: String(n) }), ', ' + pc1(pct));
+      $('.hv', r).replaceChildren(h('b', { text: String(n) }), ' · ' + pc1(pct));
       r.setAttribute('aria-label', name + ': ' + n + ' students, ' + pc1(pct));
       requestAnimationFrame(() => { $('.hfill', r).style.transform = 'scaleX(' + (n / maxN) + ')'; });
       r._tip = [name, n, pct];
@@ -199,23 +280,27 @@ syncThemeBtn();
     tb.replaceChildren(table([dim[1], 'Students', 'Share of 361'], rows.map(([k, n]) => [k, n, pc1(n / N * 100)])));
   }
   bars.addEventListener('pointermove', e => {
-    const r = e.target.closest('.hrow'); if (!r || !r._tip || e.pointerType !== 'mouse') return;
-    tipEl.replaceChildren(h('div', { class: 'tt', text: r._tip[0] }), h('div', { class: 'tr' }, h('span', { class: 'tk', text: 'Students' }), h('strong', { text: String(r._tip[1]) })), h('div', { class: 'tr' }, h('span', { class: 'tk', text: 'Share of 361' }), h('strong', { text: pc1(r._tip[2]) })));
-    tipEl.hidden = false; tipEl.style.left = Math.min(e.clientX + 14, innerWidth - tipEl.offsetWidth - 8) + 'px'; tipEl.style.top = (e.clientY - tipEl.offsetHeight - 12) + 'px';
+    const r = e.target.closest('.hrow');
+    if (!r || !r._tip || e.pointerType !== 'mouse') return;
+    showTipAt(e.clientX, e.clientY, r._tip[0], [['Students', String(r._tip[1])], ['Share of 361', pc1(r._tip[2])]]);
   });
   bars.addEventListener('pointerleave', hideTip);
   dims.forEach(d => tabs.append(h('button', { type: 'button', 'data-k': d[0], 'aria-pressed': 'false', text: d[1], onclick: () => draw(d[0]) })));
   draw('university');
+  observeSeg(tabs);
 })();
 
 /* ---------- what they were asked ---------- */
 (function asked() {
-  const order = ['DL', 'AC', 'UC', 'CD'];
+  const order = ['DL', 'AC', 'UC', 'CD'], R = D.measurement.reliability;
   $('#constructs').append(...order.map(k => h('div', { class: 'cgroup', style: '--c:' + CON[k].col },
-    h('h3', { text: CON[k].name }), h('p', { class: 'cg-sub', text: CON[k].gloss }),
+    h('div', { class: 'cg-top' },
+      h('h3', { text: CON[k].name }),
+      h('span', { class: 'cg-stats d-only', text: `α = ${f2(R[k].alpha)} · AVE ${f2(R[k].AVE)}` })),
+    h('p', { class: 'cg-sub', text: CON[k].gloss }),
     h('ol', {}, D.measurement.items.filter(i => i.construct === k).map(i => h('li', { id: 'q-' + i.item },
       h('span', { class: 'qcode', text: i.item }),
-      h('span', {}, '“' + i.text + '”', h('span', { class: 'load d-only', text: 'Loading ' + f2(i.loading) }))))))));
+      h('span', {}, '“' + i.text + '”', h('br', { class: 'd-only' }), h('span', { class: 'load d-only', text: 'Loading λ = ' + f2(i.loading) }))))))));
 })();
 
 (function measurement() {
@@ -227,7 +312,7 @@ syncThemeBtn();
         h('div', { class: 'll' }, h('b', { text: i.item }), i.text),
         h('div', { class: 'lplot' }, h('div', { class: 'lbar' }), h('div', { class: 'lthr', style: 'left:' + pos(.7) + '%' }), h('div', { class: 'ld', style: '--c:' + CON[k].col + ';left:' + pos(i.loading) + '%' })),
         h('div', { class: 'lv', text: f2(i.loading) }));
-      tip(row, i.item, [['Loading', f2(i.loading)], ['Cutoff', '0.70']]);
+      tip(row, i.item, [['Loading λ', f2(i.loading)], ['Cutoff', '0.70']]);
       host.append(row);
     });
   });
@@ -254,75 +339,95 @@ syncThemeBtn();
 })();
 
 /* ---------- how the ideas connect ---------- */
-let panelId = 'H4', selIds = ['H4'];
-function showPanel(id) {
+let panelId = 'H7', selIds = ['H4', 'H5'], swapTimer = null;
+function showPanel(id, animate = false) {
   panelId = id;
   const el = $('#panel'); if (!el) return;
-  const p = P[id];
-  if (!p) {
-    const c = CON[id], r = D.measurement.reliability[id];
-    el.replaceChildren(h('h3', {}, ideaSpan(id)), h('p', { text: c.gloss }),
-      h('p', { class: 'stat d-only block', text: D.measurement.items.filter(i => i.construct === id).length + ' statements. Alpha ' + f2(r.alpha) + ', composite reliability ' + f2(r.rho_c) + ', AVE ' + f2(r.AVE) + '.' }));
-    return;
+  const render = () => {
+    const p = P[id];
+    if (!p) {
+      const c = CON[id], r = D.measurement.reliability[id];
+      const head = h('h3', {}, ideaSpan(id), c.r2 ? h('span', { class: 'badge accent', text: c.r2 }) : null);
+      el.replaceChildren(head, h('p', { text: c.gloss }),
+        h('p', { class: 'stat d-only', text: D.measurement.items.filter(i => i.construct === id).length + ' statements · α = ' + f2(r.alpha) + ' · ρc = ' + f2(r.rho_c) + ' · AVE = ' + f2(r.AVE) }));
+      return;
+    }
+    const head = h('h3', {}, pathEl(p), h('span', { class: 'badge', text: 'β = ' + f2(p.b) }));
+    if (p.f2 != null) head.append(h('span', { class: 'badge accent d-only', text: SZ(p.f2) + ' effect (f² = ' + f2(p.f2) + ')' }));
+    el.replaceChildren(head, h('p', { text: PLAIN[id] }),
+      h('p', { class: 'stat d-only', text: 'SD ' + f2(p.sd) + ' · t = ' + p.t + ' · p < 0.001 · 90% CI [' + f2(p.lo) + ', ' + f2(p.hi) + ']' + (p.vif != null ? ' · VIF ' + f2(p.vif) : '') }));
+  };
+  clearTimeout(swapTimer);
+  if (animate && !reduce) {
+    el.classList.add('swapping');
+    swapTimer = setTimeout(() => { render(); el.classList.remove('swapping'); }, 105);
+  } else {
+    el.classList.remove('swapping');
+    render();
   }
-  const head = h('h3', {}, pathEl(p), h('span', { class: 'badge', text: 'β = ' + f2(p.b) }));
-  if (p.f2 != null) head.append(h('span', { class: 'badge d-only', text: SZ(p.f2) + ' effect size' }));
-  el.replaceChildren(head, h('p', { text: PLAIN[id] }),
-    h('p', { class: 'stat d-only block', text: 'SD ' + f2(p.sd) + ', t = ' + p.t + ', p < 0.001, 90% range ' + f2(p.lo) + ' to ' + f2(p.hi) + (p.f2 != null ? ', f² = ' + f2(p.f2) : '') }));
 }
-function setSel(ids, panel) {
+function setSel(ids, panel, animate = true) {
   selIds = ids;
-  $$('#model-host .link').forEach(g => g.classList.toggle('dim', ids.length > 0 && !ids.includes(g.dataset.id)));
+  $$('#model-host .link').forEach(g => {
+    const isAct = ids.length === 0 || ids.includes(g.dataset.id);
+    g.classList.toggle('dim', !isAct);
+    g.classList.toggle('active', ids.length > 0 && isAct);
+  });
   const route = ids.length === 0 ? 'all' : ids.join() === 'H3,H5' ? 'dl' : ids.join() === 'H4,H5' ? 'ac' : '';
   $$('[data-route]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.route === route)));
-  showPanel(panel);
+  showPanel(panel, animate);
 }
 $$('[data-route]').forEach(x => x.addEventListener('click', () => {
   const r = x.dataset.route;
-  if (r === 'all') setSel([], 'H4'); if (r === 'dl') setSel(['H3', 'H5'], 'H6'); if (r === 'ac') setSel(['H4', 'H5'], 'H7');
+  if (r === 'all') setSel([], 'H4');
+  if (r === 'dl') setSel(['H3', 'H5'], 'H6');
+  if (r === 'ac') setSel(['H4', 'H5'], 'H7');
 }));
 
 function drawModel(host, W) {
-  const narrow = W < 560, nh = 60, H = 420; let nodes, d;
+  const innerW = Math.max(280, W - 40);
+  const narrow = innerW < 540, nh = 68, H = narrow ? 430 : 380;
+  let nodes, d;
   if (!narrow) {
-    const nw = Math.max(130, Math.min(180, W * .2));
-    nodes = { DL: { x: 0, y: 50 }, AC: { x: 0, y: 310 }, UC: { x: (W - nw) / 2, y: 180 }, CD: { x: W - nw, y: 180 } };
+    const nw = Math.max(144, Math.min(182, innerW * .21));
+    nodes = { DL: { x: 6, y: 36 }, AC: { x: 6, y: 274 }, UC: { x: (innerW - nw) / 2, y: 156 }, CD: { x: innerW - nw - 6, y: 156 } };
     Object.values(nodes).forEach(n => { n.w = nw; n.h = nh; });
     const uc = nodes.UC, cd = nodes.CD, cy = uc.y + nh / 2;
     d = {
-      H3: `M${nw},${nodes.DL.y + 40} C${nw + (uc.x - nw) * .55},${nodes.DL.y + 40} ${uc.x - 40},${uc.y + 14} ${uc.x},${uc.y + 14}`,
-      H4: `M${nw},${nodes.AC.y + 20} C${nw + (uc.x - nw) * .55},${nodes.AC.y + 20} ${uc.x - 40},${uc.y + 46} ${uc.x},${uc.y + 46}`,
+      H3: `M${nodes.DL.x + nw},${nodes.DL.y + 44} C${nodes.DL.x + nw + (uc.x - nodes.DL.x - nw) * .55},${nodes.DL.y + 44} ${uc.x - 42},${uc.y + 18} ${uc.x},${uc.y + 18}`,
+      H4: `M${nodes.AC.x + nw},${nodes.AC.y + 24} C${nodes.AC.x + nw + (uc.x - nodes.AC.x - nw) * .55},${nodes.AC.y + 24} ${uc.x - 42},${uc.y + 50} ${uc.x},${uc.y + 50}`,
       H5: `M${uc.x + nw},${cy} L${cd.x},${cy}`,
-      H1: `M${nw},${nodes.DL.y + 14} C${W * .45},-6 ${cd.x + nw / 2},30 ${cd.x + nw / 2},${cd.y}`,
-      H2: `M${nw},${nodes.AC.y + nh - 14} C${W * .45},${H + 6} ${cd.x + nw / 2},${H - 70} ${cd.x + nw / 2},${cd.y + nh}`
+      H1: `M${nodes.DL.x + nw},${nodes.DL.y + 18} C${innerW * .48},-10 ${cd.x + nw / 2},22 ${cd.x + nw / 2},${cd.y}`,
+      H2: `M${nodes.AC.x + nw},${nodes.AC.y + nh - 18} C${innerW * .48},${H + 10} ${cd.x + nw / 2},${H - 58} ${cd.x + nw / 2},${cd.y + nh}`
     };
   } else {
-    const m = 26, nw = Math.floor((W - 2 * m - 16) / 2), uw = nw + 24;
-    nodes = { DL: { x: m, y: 0, w: nw, h: nh }, AC: { x: W - m - nw, y: 0, w: nw, h: nh }, UC: { x: (W - uw) / 2, y: 180, w: uw, h: nh }, CD: { x: (W - uw) / 2, y: 360, w: uw, h: nh } };
+    const m = 20, nw = Math.floor((innerW - 2 * m - 14) / 2), uw = nw + 26;
+    nodes = { DL: { x: m, y: 0, w: nw, h: nh }, AC: { x: innerW - m - nw, y: 0, w: nw, h: nh }, UC: { x: (innerW - uw) / 2, y: 182, w: uw, h: nh }, CD: { x: (innerW - uw) / 2, y: 362, w: uw, h: nh } };
     const uc = nodes.UC, cd = nodes.CD;
     d = {
       H3: `M${m + nw / 2},${nh} C${m + nw / 2},${nh + 60} ${uc.x + uw * .3},${uc.y - 60} ${uc.x + uw * .3},${uc.y}`,
-      H4: `M${W - m - nw / 2},${nh} C${W - m - nw / 2},${nh + 60} ${uc.x + uw * .7},${uc.y - 60} ${uc.x + uw * .7},${uc.y}`,
-      H5: `M${W / 2},${uc.y + nh} L${W / 2},${cd.y}`,
-      H1: `M${m},${nh / 2} C10,${nh / 2 + 60} 10,${cd.y + nh / 2 - 60} ${cd.x},${cd.y + nh / 2}`,
-      H2: `M${W - m},${nh / 2} C${W - 10},${nh / 2 + 60} ${W - 10},${cd.y + nh / 2 - 60} ${cd.x + uw},${cd.y + nh / 2}`
+      H4: `M${innerW - m - nw / 2},${nh} C${innerW - m - nw / 2},${nh + 60} ${uc.x + uw * .7},${uc.y - 60} ${uc.x + uw * .7},${uc.y}`,
+      H5: `M${innerW / 2},${uc.y + nh} L${innerW / 2},${cd.y}`,
+      H1: `M${m},${nh / 2} C8,${nh / 2 + 60} 8,${cd.y + nh / 2 - 60} ${cd.x},${cd.y + nh / 2}`,
+      H2: `M${innerW - m},${nh / 2} C${innerW - 8},${nh / 2 + 60} ${innerW - 8},${cd.y + nh / 2 - 60} ${cd.x + uw},${cd.y + nh / 2}`
     };
   }
-  const svg = sv('svg', { class: 'model-svg', viewBox: `-4 -18 ${W + 8} ${H + 36}`, height: H + 36, role: 'group', 'aria-label': 'Path model: five direct links between four ideas' });
+  const svg = sv('svg', { class: 'model-svg', viewBox: `-4 -16 ${innerW + 8} ${H + 32}`, height: H + 32, role: 'group', 'aria-label': 'Path model: five direct links between four ideas' });
   const linkG = sv('g'), nodeG = sv('g'); svg.append(linkG, nodeG); host.replaceChildren(svg);
   ['H4', 'H3', 'H5', 'H1', 'H2'].forEach(id => {
-    const p = P[id], col = CON[p.from].col, sw = 3 + p.b * 13;
-    const path = sv('path', { d: d[id], fill: 'none', stroke: col, 'stroke-width': sw, class: 'vis' });
+    const p = P[id], col = CON[p.from].col, sw = 3.2 + p.b * 12;
+    const path = sv('path', { d: d[id], fill: 'none', stroke: col, 'stroke-width': sw, 'stroke-linecap': 'round', class: 'vis' });
+    const pulse = sv('path', { d: d[id], class: 'pulse' });
     const g = sv('g', { class: 'link', 'data-id': id, tabindex: 0, role: 'button', 'aria-label': pathLabel(p) + ', beta ' + f2(p.b) });
-    g.append(sv('path', { d: d[id], fill: 'none', stroke: 'transparent', 'stroke-width': Math.max(26, sw + 14) }), path);
+    g.append(sv('path', { d: d[id], fill: 'none', stroke: 'transparent', 'stroke-width': Math.max(26, sw + 14) }), path, pulse);
     linkG.append(g);
-    const L = path.getTotalLength(), hl = Math.max(16, sw * 2.2);
+    const L = path.getTotalLength(), hl = Math.max(15, sw * 2.1);
     path.setAttribute('stroke-dasharray', `${L - hl} ${L}`);
-    const a = path.getPointAtLength(L - hl), t = path.getPointAtLength(L), ang = Math.atan2(t.y - a.y, t.x - a.x), hw = Math.max(sw * .95, 9);
+    const a = path.getPointAtLength(L - hl), t = path.getPointAtLength(L), ang = Math.atan2(t.y - a.y, t.x - a.x), hw = Math.max(sw * .9, 8.5);
     const nx = -Math.sin(ang) * hw, ny = Math.cos(ang) * hw;
     g.append(sv('polygon', { points: `${t.x},${t.y} ${a.x + nx},${a.y + ny} ${a.x - nx},${a.y - ny}`, fill: col }));
-    const mid = path.getPointAtLength(L * .5), dy = id === 'H5' && !narrow ? -24 : 0, dx = id === 'H5' && narrow ? 38 : 0;
-    g.append(sv('g', { class: 'chiplbl', transform: `translate(${mid.x + dx},${mid.y + dy})` }, sv('rect', { x: -24, y: -12, width: 48, height: 24, rx: 12, stroke: col }), sv('text', { 'text-anchor': 'middle', y: 4.5 }, f2(p.b))));
+    const mid = path.getPointAtLength(L * .5), dy = id === 'H5' && !narrow ? -25 : 0, dx = id === 'H5' && narrow ? 40 : 0;
+    g.append(sv('g', { class: 'chiplbl', transform: `translate(${mid.x + dx},${mid.y + dy})` }, sv('rect', { x: -26, y: -12.5, width: 52, height: 25, rx: 12.5, stroke: col }), sv('text', { 'text-anchor': 'middle', y: 4.5 }, f2(p.b))));
     const act = () => setSel([id], id);
     g.addEventListener('click', act); g.addEventListener('focus', act);
     g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') act(); });
@@ -330,17 +435,20 @@ function drawModel(host, W) {
   });
   Object.entries(nodes).forEach(([k, n]) => {
     const g = sv('g', { class: 'node' + (k === 'CD' ? ' cd' : ''), tabindex: 0, role: 'button', 'aria-label': CON[k].name });
-    g.append(sv('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 10, fill: k === 'CD' ? 'var(--cd)' : 'var(--surface)', stroke: CON[k].col }));
-    const maxc = Math.max(9, Math.floor((n.w - 16) / 7.4)), lines = [''];
-    CON[k].name.split(' ').forEach(w => { const cur = lines[lines.length - 1]; if ((cur + ' ' + w).trim().length <= maxc) lines[lines.length - 1] = (cur + ' ' + w).trim(); else lines.push(w); });
-    const y0 = n.y + n.h / 2 - (lines.length - 1) * 8.5 + 5;
-    lines.forEach((ln, i) => g.append(sv('text', { x: n.x + n.w / 2, y: y0 + i * 17, 'text-anchor': 'middle' }, ln)));
-    const act = () => showPanel(k);
+    g.append(sv('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 13, fill: k === 'CD' ? 'var(--cd)' : 'var(--surface)', stroke: CON[k].col }));
+    const label = k === 'CD' ? 'Perceived decline' : CON[k].name;
+    const maxc = Math.max(9, Math.floor((n.w - 18) / 7.2)), lines = [''];
+    label.split(' ').forEach(w => { const cur = lines[lines.length - 1]; if ((cur + ' ' + w).trim().length <= maxc) lines[lines.length - 1] = (cur + ' ' + w).trim(); else lines.push(w); });
+    const hasSub = Boolean(CON[k].r2);
+    const y0 = n.y + (hasSub ? (lines.length > 1 ? 23 : 30) : (n.h / 2 - (lines.length - 1) * 8.5 + 5));
+    lines.forEach((ln, i) => g.append(sv('text', { x: n.x + n.w / 2, y: y0 + i * 16, 'text-anchor': 'middle' }, ln)));
+    if (hasSub) g.append(sv('text', { x: n.x + n.w / 2, y: n.y + n.h - 14, 'text-anchor': 'middle', class: 'r2-sub' }, CON[k].r2));
+    const act = () => showPanel(k, true);
     g.addEventListener('click', act); g.addEventListener('focus', act);
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
     nodeG.append(g);
   });
-  setSel(selIds, panelId);
+  setSel(selIds, panelId, false);
 }
 mount($('#model-host'), w => drawModel($('#model-host'), w));
 
@@ -355,7 +463,7 @@ mount($('#model-host'), w => drawModel($('#model-host'), w));
     const mk = (v, c, name) => { const s = h('div', { class: 'seg-b hit', tabindex: '0', style: '--c:' + c + ';width:' + (v / MAX * 100) + '%', 'aria-label': CON[r.k].name + ', ' + name + ' ' + f2(v), text: f2(v) }); tip(s, CON[r.k].name, [[name, f2(v)], ['Share of total', Math.round(v / r.total * 100) + '%']]); return s; };
     return h('div', { class: 'dec-row' }, h('div', { class: 'dec-name', text: CON[r.k].name }),
       h('div', {}, h('div', { class: 'dec-bar' }, mk(r.direct, CON[r.k].col, 'Direct'), mk(r.via, 'var(--uc)', 'Through user characteristics')),
-        h('p', { class: 'dec-cap', text: 'Total ' + f2(r.total) + ', derived. ' + Math.round(r.via / r.total * 100) + '% runs through user characteristics.' })));
+        h('p', { class: 'dec-cap' }, 'Total ', h('strong', { class: 'mono', text: f2(r.total) }), ', derived · ' + Math.round(r.via / r.total * 100) + '% runs through user characteristics.')));
   }));
   $('#dec-call').append(
     h('div', { style: '--c:var(--ac)' }, h('b', { text: Math.round(b('H7') / TOT.AC * 100) + '%' }), h('span', { text: 'of adoption context’s total link runs through user characteristics.' })),
@@ -369,7 +477,7 @@ mount($('#model-host'), w => drawModel($('#model-host'), w));
   $('#f-legend').append(
     h('span', { style: '--c:var(--dl)' }, h('i'), 'From dependency'), h('span', { style: '--c:var(--ac)' }, h('i'), 'From adoption context'), h('span', { style: '--c:var(--uc)' }, h('i'), 'From user characteristics'));
   const host = $('#forest');
-  host.append(h('div', { class: 'frow head' }, h('div', { text: 'Link' }), h('div', { class: 'fax' }, tk.map(t => h('span', { style: 'left:' + (t / MAXX * 100) + '%', text: t.toFixed(1) }))), h('div', { text: 'β, 90% range' })));
+  host.append(h('div', { class: 'frow head' }, h('div', { text: 'Structural Path' }), h('div', { class: 'fax' }, tk.map(t => h('span', { style: 'left:' + (t / MAXX * 100) + '%', text: t.toFixed(1) }))), h('div', { style: 'text-align:right', text: 'β · 90% CI' })));
   [['Direct links', ['H4', 'H5', 'H2', 'H1', 'H3']], ['Routes through user characteristics (diamonds)', ['H7', 'H6']]].forEach(([gname, ids]) => {
     host.append(h('div', { class: 'fgroup', text: gname }));
     ids.forEach(id => {
@@ -379,8 +487,10 @@ mount($('#model-host'), w => drawModel($('#model-host'), w));
         h('div', { class: 'fplot' }, tk.map(t => h('div', { class: 'fgrid' + (t === 0 ? ' zero' : ''), style: 'left:' + (t / MAXX * 100) + '%' })),
           h('div', { class: 'fci', style: '--c:' + col + ';left:' + (p.lo / MAXX * 100) + '%;width:' + ((p.hi - p.lo) / MAXX * 100) + '%' }),
           h('div', { class: 'fdot' + (p.type === 'indirect' ? ' dia' : ''), style: '--c:' + col + ';left:' + (p.b / MAXX * 100) + '%' })),
-        h('div', { class: 'fv' }, h('b', { text: f2(p.b) }), ' ' + f2(p.lo) + ' to ' + f2(p.hi)));
-      tip(row, pathLabel(p), [['β', f2(p.b)], ['90% range', f2(p.lo) + ' to ' + f2(p.hi)], ['t', String(p.t)]]);
+        h('div', { class: 'fv' },
+          h('b', { text: f2(p.b) }), ' [' + f2(p.lo) + ', ' + f2(p.hi) + ']',
+          h('span', { class: 'f-det d-only', text: 't = ' + p.t + (p.f2 != null ? ' · f² = ' + f2(p.f2) : '') })));
+      tip(row, pathLabel(p), [['β', f2(p.b)], ['90% range', f2(p.lo) + ' to ' + f2(p.hi)], ['t-stat', String(p.t)]]);
       host.append(row);
     });
   });
@@ -399,25 +509,29 @@ mount($('#model-host'), w => drawModel($('#model-host'), w));
   function layout(track, list, dim) {
     let pos = 0, neg = 0; const tw = track.clientWidth;
     list.forEach(s => {
-      let el = segs.get(track.className + s.key + (track === rowUC ? 'u' : 'c'));
-      if (!el) { el = h('div', { class: 'dseg hit', tabindex: '0' }); track.append(el); segs.set(track.className + s.key + (track === rowUC ? 'u' : 'c'), el); }
+      const key = track.className + s.key + (track === rowUC ? 'u' : 'c');
+      let el = segs.get(key);
+      if (!el) { el = h('div', { class: 'dseg hit', tabindex: '0' }); track.append(el); segs.set(key, el); }
       const start = s.v >= 0 ? pos : neg + s.v; if (s.v >= 0) pos += s.v; else neg += s.v;
       const wpx = Math.abs(s.v) / DOM * tw / 2;
-      el.style.cssText = '--c:' + s.c + ';left:' + (50 + start / DOM * 50) + '%;width:' + (Math.abs(s.v) / DOM * 50) + '%;opacity:' + (Math.abs(s.v) < .0005 ? 0 : dim ? .3 : 1);
-      el.textContent = wpx > 46 ? sgn(s.v) : '';
+      el.style.setProperty('--c', s.c);
+      el.style.left = (50 + start / DOM * 50) + '%';
+      el.style.width = (Math.abs(s.v) / DOM * 50) + '%';
+      el.style.opacity = Math.abs(s.v) < .0005 ? '0' : dim ? '0.26' : '1';
+      el.textContent = wpx > 44 ? sgn(s.v) : '';
       el.setAttribute('aria-label', s.name + ' ' + sgn(s.v) + ' SD');
       el._t = [s.name, sgn(s.v) + ' SD', s.calc];
     });
   }
   $('#sc-chart').addEventListener('pointermove', e => {
-    const el = e.target.closest('.dseg'); if (!el || !el._t || e.pointerType !== 'mouse') { if (!el) hideTip(); return; }
-    tipEl.replaceChildren(h('div', { class: 'tt', text: el._t[0] }), h('div', { class: 'tr' }, h('span', { class: 'tk', text: 'Contribution' }), h('strong', { text: el._t[1] })), h('div', { class: 'tr' }, h('span', { class: 'tk', text: 'Link × setting' }), h('strong', { text: el._t[2] })));
-    tipEl.hidden = false; tipEl.style.left = Math.min(e.clientX + 14, innerWidth - tipEl.offsetWidth - 8) + 'px'; tipEl.style.top = (e.clientY - tipEl.offsetHeight - 12) + 'px';
+    const el = e.target.closest('.dseg');
+    if (!el || !el._t || e.pointerType !== 'mouse') { if (!el) hideTip(); return; }
+    showTipAt(e.clientX, e.clientY, el._t[0], [['Contribution', el._t[1]], ['Link × setting', el._t[2]]]);
   });
   $('#sc-chart').addEventListener('pointerleave', hideTip);
   function update() {
     const dl = +$('#sl-dl').value, ac = +$('#sl-ac').value, hold = $('#sc-hold').checked;
-    const lab = v => Math.abs(v) < .05 ? 'Average' : sgn(v, 1) + ' SD';
+    const lab = v => Math.abs(v) < .05 ? '0.0 SD' : sgn(v, 1) + ' SD';
     $('#v-dl').textContent = lab(dl); $('#v-ac').textContent = lab(ac);
     const ucDL = b('H3') * dl, ucAC = b('H4') * ac, uc = hold ? 0 : ucDL + ucAC;
     const cdDL = b('H1') * dl, cdAC = b('H2') * ac, cdUC = b('H5') * uc, cd = cdDL + cdAC + cdUC;
@@ -426,10 +540,12 @@ mount($('#model-host'), w => drawModel($('#model-host'), w));
     layout(rowCD, [{ key: 'dl', v: cdDL, c: 'var(--dl)', name: 'Dependency, direct', calc: f2(b('H1')) + ' × ' + sgn(dl, 1) },
       { key: 'ac', v: cdAC, c: 'var(--ac)', name: 'Adoption context, direct', calc: f2(b('H2')) + ' × ' + sgn(ac, 1) },
       { key: 'uc', v: cdUC, c: 'var(--uc)', name: 'Through user characteristics', calc: f2(b('H5')) + ' × ' + sgn(uc) }], false);
-    lUC.replaceChildren('User characteristics', h('b', { text: hold ? 'Held at average' : sgn(ucDL + ucAC) + ' SD' }));
+    lUC.replaceChildren('User characteristics', h('b', { text: hold ? 'Held at 0.00' : sgn(ucDL + ucAC) + ' SD' }));
     lCD.replaceChildren('Perceived decline', h('b', { text: sgn(cd) + ' SD' }));
     const who = (v, n) => Math.abs(v) < .05 ? 'average on ' + n : sgn(v, 1) + ' SD on ' + n;
-    $('#sc-text').textContent = 'A student ' + who(dl, 'dependency') + ' and ' + who(ac, 'adoption context') + (hold ? ', with user characteristics held at average,' : '') + ' sits ' + (Math.abs(cd) < .005 ? 'at the average' : f2(Math.abs(cd)) + ' SD ' + (cd > 0 ? 'above' : 'below') + ' average') + ' on perceived decline';
+    const summary = 'A student ' + who(dl, 'dependency') + ' and ' + who(ac, 'adoption context') + (hold ? ', with user characteristics held at average,' : '') + ' sits ' + (Math.abs(cd) < .005 ? 'at the average' : f2(Math.abs(cd)) + ' SD ' + (cd > 0 ? 'above' : 'below') + ' average') + ' on perceived decline.';
+    const eq = `CD = ${f2(b('H1'))}(${sgn(dl, 1)}) + ${f2(b('H2'))}(${sgn(ac, 1)}) + ${f2(b('H5'))}(${sgn(uc)}) = ${sgn(cd)} SD`;
+    $('#sc-text').replaceChildren(summary, h('span', { class: 'formula-line d-only', text: eq }));
     $$('#presets .chip').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.dl === dl && +c.dataset.ac === ac)));
   }
   const presets = [['Average student', 0, 0], ['High on both', 1, 1], ['Low on both', -1, -1], ['Routine AI, light reliance', -1, 1.5], ['Heavy reliance, not routine', 1.5, -1]];
@@ -442,7 +558,7 @@ mount($('#model-host'), w => drawModel($('#model-host'), w));
   const srv = $('#srv');
   ['DL', 'AC', 'UC', 'CD'].forEach(k => {
     const its = D.measurement.items.filter(i => i.construct === k), answers = {}, res = h('p', { class: 'sres' });
-    const upd = () => { const v = Object.values(answers); res.replaceChildren(...(v.length ? ['Your average: ', h('b', { text: (v.reduce((a, c) => a + c, 0) / v.length).toFixed(1) + ' of 5' }), ', ' + v.length + ' of ' + its.length + ' answered'] : ['Answer any statement to see your average.'])); };
+    const upd = () => { const v = Object.values(answers); res.replaceChildren(...(v.length ? ['Your average: ', h('b', { text: (v.reduce((a, c) => a + c, 0) / v.length).toFixed(1) + ' of 5' }), ' · ' + v.length + ' of ' + its.length + ' answered'] : ['Answer any statement to see your average.'])); };
     const grp = h('div', { class: 'sgrp', style: '--c:' + CON[k].col }, h('h4', { text: CON[k].name }));
     its.forEach(i => {
       const btns = [1, 2, 3, 4, 5].map(n => h('button', { type: 'button', role: 'radio', 'aria-checked': 'false', 'aria-label': n + ' of 5', text: n,
@@ -493,7 +609,7 @@ $('#glossary').append(...GLOSS.flatMap((g, i) => [h('dt', { id: 'g-' + i, text: 
 
 $$('.acc[data-title]').forEach(buildAccordion);
 
-/* ---------- navigation: drawer, scrollspy, jump with highlight ---------- */
+/* ---------- navigation: drawer, reading progress, sliding nav pill, scrollspy ---------- */
 const sidebar = $('#sidebar'), scrim = $('#scrim'), openBtn = $('#open-nav');
 const mobile = () => matchMedia('(max-width: 1023px)').matches;
 function openNav(focusSearch) {
@@ -531,12 +647,41 @@ $$('.nav a, .side-foot a').forEach(a => a.addEventListener('click', e => {
   jump(id, acc, acc ? document.getElementById(acc) : null);
 }));
 
+/* Reading progress rail */
+const progressFill = $('#progress-fill');
+function updateProgress() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progressFill.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0})`;
+}
+addEventListener('scroll', updateProgress, { passive: true });
+addEventListener('resize', updateProgress, { passive: true });
+updateProgress();
+
+/* Sliding sidebar active indicator */
+const navPill = $('#nav-pill');
+function syncNavPill() {
+  const cur = $('#side-nav a[aria-current="true"]');
+  if (!cur || !navPill) return;
+  navPill.style.opacity = '1';
+  navPill.style.transform = `translateY(${cur.offsetTop + (cur.offsetHeight - 22) / 2}px)`;
+}
+requestAnimationFrame(syncNavPill);
+
 const spyLinks = $$('[data-spy]');
 const spyIO = new IntersectionObserver(es => {
-  es.forEach(e => { if (!e.isIntersecting) return;
-    spyLinks.forEach(a => { if (a.dataset.spy === e.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); });
-}, { rootMargin: '-25% 0px -65% 0px' });
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    spyLinks.forEach(a => { if (a.dataset.spy === e.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    syncNavPill();
+  });
+}, { rootMargin: '-22% 0px -65% 0px' });
 spyLinks.forEach(a => { const s = document.getElementById(a.dataset.spy); if (s) spyIO.observe(s); });
+
+/* Once-only subtle scroll reveal */
+const revIO = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revIO.unobserve(e.target); } });
+}, { threshold: 0.06 });
+$$('.reveal').forEach(el => revIO.observe(el));
 
 /* ---------- search ---------- */
 const INDEX = [];

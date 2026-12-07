@@ -4,6 +4,8 @@ An interactive, plain-language guide to a 2026 survey study of 361 university st
 
 ![Preview of the guide](docs/preview.png)
 
+> **Visual Gallery & Overview Presentation:** Browse all Light/Dark/Mobile screenshots in [`docs/previews/`](docs/previews/README.md) or open the interactive slide deck at [`docs/previews/overview.html`](docs/previews/overview.html).
+
 **Source study:** Hoque, M. O., Chowdhury, H. J., and Islam, M. S. (2026). Exploring Potential Cognitive Decline in Future Generations due to Over-Reliance on Artificial Intelligence (AI): The Mediating Role of User Characteristics. *Applied Cognitive Psychology*, 40, e70269. https://doi.org/10.1002/acp.70269
 
 ## What it does
@@ -38,6 +40,7 @@ scripts/verify_data.py  Checks the numbers add up (and against the paper)
 docs/WALKTHROUGH.md     The whole project explained step by step
 docs/DATA.md            Where every number came from
 docs/DESIGN.md          Design decisions and the reasoning behind them
+docs/previews/          High-res screenshots and interactive overview presentation
 .github/workflows/      Publishes the site to GitHub Pages on every push
 ```
 
